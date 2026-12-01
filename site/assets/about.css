@@ -116,12 +116,9 @@
 @media (max-width: 640px) { .ab-jy-pic { aspect-ratio: 16 / 9; object-position: 40% 50%; } }
 
 /* Gallery and Blog: the heading, a line and a button on the left (.ab-side), the preview on the right. The gallery map
-   and its cards are drawn by assets/about-gallery.js; the map's colours follow the theme. */
-:root { --gl-panel: #F4F7F6; --gl-land: #EAF0EE; --gl-line: #C3CDCF; --gl-edge: #9AA7AB; --gl-field: #2F7A3A; --gl-talk: #2B74A8; --gl-visit: #B5532A; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --gl-panel: #18282F; --gl-land: #213640; --gl-line: #34505A; --gl-edge: #4D6874; }
-}
-:root[data-theme="dark"] { --gl-panel: #18282F; --gl-land: #213640; --gl-line: #34505A; --gl-edge: #4D6874; }
+   and its cards are drawn by assets/about-gallery.js. The map is the gallery page's (Toner), with its pin colours: field
+   work in green, talks in blue, research visits in terracotta (as .gl-pin in assets/gallery.css). */
+:root { --gl-field: #3F8F48; --gl-talk: var(--q-where); --gl-visit: #C0602A; }
 .ab-side { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .ab-side p { margin: 0; font-size: .95rem; line-height: 1.55; color: var(--ink-2); }
 .ab-pill { margin-top: 4px; padding: 9px 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; white-space: nowrap; transition: transform .2s; }
@@ -129,22 +126,29 @@
 .ab-pill:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 
 .ab-gl { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.ab-gl-panel { border: 1px solid var(--line); border-radius: 14px; background: var(--gl-panel); padding: 18px 24px 22px; }
 .ab-gl-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: .82rem; color: var(--ink-2); }
 .ab-gl-key li { display: inline-flex; align-items: center; gap: 7px; }
 .ab-gl-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--gl-field); }
 .ab-gl-dot.k-talk { background: var(--gl-talk); }
 .ab-gl-dot.k-visit { background: var(--gl-visit); }
-.ab-gl-map { position: relative; max-width: 620px; margin: 8px auto 0; aspect-ratio: 975 / 610; }
-.ab-gl-map svg { display: block; width: 100%; height: 100%; }
-.ab-gl-map .land { fill: var(--gl-land); stroke: var(--gl-edge); }
-.ab-gl-map .lines { stroke: var(--gl-line); }
-/* --dx (set by assets/about-gallery.js) moves a pin that shares its spot sideways, in steps of a pin's width and a gap. */
-.ab-gl-pin { --step: 34px; position: absolute; display: grid; place-items: center; margin-left: calc(var(--dx, 0) * var(--step)); width: 30px; height: 30px; border-radius: 50%; background: var(--gl-field); color: #fff; font-size: .82rem; font-weight: 700; text-decoration: none; transform: translate(-50%, -50%); box-shadow: 0 0 0 3px rgba(255,255,255,.92), 0 3px 10px rgba(23,32,38,.3); transition: transform .2s, box-shadow .2s; }
+/* The map box. Until Toner draws, its background is the colour of Toner's seas, which fill most of the view. */
+.ab-gl-map { position: relative; z-index: 0; height: clamp(300px, 54vw, 420px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #2E2E2E; }
+.ab-gl-map[data-base="terrain"] { background: #E9EEF0; }
+.ab-gl-map.leaflet-container { font: inherit; }
+.ab-gl-map .leaflet-control-attribution { font-size: 11px; }
+.ab-gl-map .leaflet-tooltip { font-size: .8rem; line-height: 1.35; }
+/* Pins: the marker (.ab-gl-mk, from assets/about-gallery.js) has no size; its pin is centred on the place. */
+.ab-gl-mk:focus-visible { outline: none; }
+.ab-gl-pin { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--gl-field); color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 4px 12px rgba(23,32,38,.35); font: 700 .82rem/1 var(--sans); transform: translate(-50%, -50%); transition: transform .2s, box-shadow .2s; cursor: pointer; }
 .ab-gl-pin.k-talk { background: var(--gl-talk); }
 .ab-gl-pin.k-visit { background: var(--gl-visit); }
-.ab-gl-pin:hover, .ab-gl-pin.is-on { color: #fff; transform: translate(-50%, -50%) scale(1.15); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink), 0 6px 14px rgba(23,32,38,.35); z-index: 1; }
-.ab-gl-pin:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+.ab-gl-pin::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid currentColor; color: var(--gl-field); opacity: 0; animation: gl-ping 2.6s ease-out infinite; }
+.ab-gl-pin.k-talk::after { color: var(--gl-talk); }
+.ab-gl-pin.k-visit::after { color: var(--gl-visit); }
+@keyframes gl-ping { 0% { transform: scale(.7); opacity: .7; } 80%, 100% { transform: scale(1.35); opacity: 0; } }
+.ab-gl-mk:hover .ab-gl-pin, .ab-gl-mk.is-on .ab-gl-pin { transform: translate(-50%, -50%) scale(1.18); box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink), 0 6px 16px rgba(23,32,38,.4); }
+.ab-gl-mk.is-on .ab-gl-pin::after { animation: none; }
+.ab-gl-mk:focus-visible .ab-gl-pin { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--link); }
 .ab-gl-places { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .ab-gl-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
 .ab-gl-card:hover, .ab-gl-card.is-on { color: var(--ink); border-color: var(--link); box-shadow: 0 10px 24px rgba(15,26,31,.14); transform: translateY(-2px); }
@@ -159,6 +163,12 @@
 .ab-gl-text { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px 13px; }
 .ab-gl-title { font-size: .92rem; font-weight: 600; line-height: 1.3; }
 .ab-gl-meta { font-size: .8rem; line-height: 1.4; color: var(--ink-2); }
+/* Load more: under the cards, an outlined pill (the filled one is Open the gallery). */
+.ab-gl-more { align-self: center; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 .95rem/1.2 var(--sans); cursor: pointer; transition: border-color .2s; }
+.ab-gl-more:hover { border-color: var(--link); }
+.ab-gl-more:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.ab-gl-more-n { font-weight: 400; font-size: .85rem; color: var(--ink-2); }
+.ab-gl-more svg { width: 16px; height: 16px; fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .ab-bl { min-width: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .ab-bl li { border-bottom: 1px solid var(--line); }
@@ -171,11 +181,10 @@
 .ab-bl-meta { font-size: .85rem; color: var(--ink-2); }
 .ab-bl-go { color: var(--link); font-size: 1.05rem; }
 @media (max-width: 520px) {
-  .ab-gl-panel { padding: 14px 12px 16px; }
-  .ab-gl-pin { --step: 28px; width: 24px; height: 24px; font-size: .72rem; box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 2px 8px rgba(23,32,38,.3); }
+  .ab-gl-pin { width: 28px; height: 28px; font-size: .74rem; }
   .ab-gl-places { gap: 12px; }
   .ab-bl a { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; }
   .ab-bl-date { grid-column: 1 / -1; }
   .ab-bl-date:empty { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .ab-pill, .ab-gl-pin, .ab-gl-card, .ab-bl-title { transition: none; } .ab-pill:hover, .ab-gl-card:hover, .ab-gl-card.is-on { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ab-gl-pin::after { animation: none; } .ab-pill, .ab-gl-pin, .ab-gl-card, .ab-gl-more, .ab-bl-title { transition: none; } .ab-pill:hover, .ab-gl-card:hover, .ab-gl-card.is-on { transform: none; } }
