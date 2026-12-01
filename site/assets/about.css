@@ -149,7 +149,8 @@
 .ab-gl-mk:hover .ab-gl-pin, .ab-gl-mk.is-on .ab-gl-pin { transform: translate(-50%, -50%) scale(1.18); box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink), 0 6px 16px rgba(23,32,38,.4); }
 .ab-gl-mk.is-on .ab-gl-pin::after { animation: none; }
 .ab-gl-mk:focus-visible .ab-gl-pin { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--link); }
-.ab-gl-places { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+/* Cards three to a row (the first six in two rows), two to a row on phones. */
+.ab-gl-places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .ab-gl-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
 .ab-gl-card:hover, .ab-gl-card.is-on { color: var(--ink); border-color: var(--link); box-shadow: 0 10px 24px rgba(15,26,31,.14); transform: translateY(-2px); }
 .ab-gl-card:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
@@ -182,7 +183,7 @@
 .ab-bl-go { color: var(--link); font-size: 1.05rem; }
 @media (max-width: 520px) {
   .ab-gl-pin { width: 28px; height: 28px; font-size: .74rem; }
-  .ab-gl-places { gap: 12px; }
+  .ab-gl-places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ab-bl a { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; }
   .ab-bl-date { grid-column: 1 / -1; }
   .ab-bl-date:empty { display: none; }

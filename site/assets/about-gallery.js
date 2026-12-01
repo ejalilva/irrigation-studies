@@ -44,7 +44,8 @@
   const kind = p => (KINDS[p.kind] ? p.kind : 'field');
   const small = () => matchMedia('(max-width: 520px)').matches; // pins are 28 px wide there, else 34 px (assets/about.css)
 
-  fetch('data/gallery.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
+  // no-cache: check with the server each time (as gallery.js does), so a change to gallery.json shows at once.
+  fetch('data/gallery.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
     const all = (data.places || []).map((p, i) => ({ ...p, photos: p.photos || [], i }));
     const newest = (a, b) => when(b.date) - when(a.date) || a.i - b.i;
     const first = all.filter(p => p.about).sort(newest), rest = all.filter(p => !p.about).sort(newest);
