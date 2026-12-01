@@ -22,7 +22,8 @@
    Visit counting: Statcounter keeps a log of recent visits (approximate location, network, device, pages read). It
    loads only once the project ID and security code below are filled in; with them empty, nothing is loaded.
    Opening any page with ?notrack (for example index.html?notrack) stops counting visits from that browser, so my own
-   visits stay out of the numbers; ?track counts it again. While counting is on, the footer says so. */
+   visits stay out of the numbers; ?track counts it again. Previews of pull requests (/preview/pr-<number>/, see
+   docs/MAINTAINING.md) are never counted. While counting is on, the footer says so. */
 (() => {
   'use strict';
 
@@ -30,6 +31,7 @@
   // statcounter.com → the project → Settings → Reinstall code: the numbers after sc_project= and sc_security=
   const STATCOUNTER = { project: 13365857, security: '8381277f' };
   (() => {
+    if (location.pathname.startsWith('/preview/')) return;
     try {
       const q = new URLSearchParams(location.search);
       if (q.has('notrack')) localStorage.setItem('notrack', '1');

@@ -47,7 +47,7 @@ docs/                 these notes and docs/JOURNEY.md
 
 | Path | Contents |
 |---|---|
-| `.github/workflows/pages.yml` | Publishes `site/` to GitHub Pages on every change to `site/` on `main`, and on demand from the Actions tab. |
+| `.github/workflows/pages.yml` | Publishes `site/` to GitHub Pages on every change to `site/` on `main`, and on demand from the Actions tab. It also publishes a preview of each open pull request that changes `site/` (see Previews of pull requests). |
 | `scripts/build_journey.py` | Builds `site/journey.html` from the timeline data in the script (see `docs/JOURNEY.md`). |
 | `agent/fetch_youtube.py`, `.github/workflows/youtube.yml` | Lists the YouTube channel (every video and playlist) into `site/data/youtube.json` for the Gallery's Videos, every Monday; needs the secret `YOUTUBE_API_KEY` (see Videos). |
 | `scripts/build_card_pictures.py` | Builds the pictures for the live Satellites card on the About page (`site/assets/about/sat-*.webp`, `earth-card*.webp`) from the satellites page's own. Needs Pillow, NumPy and CairoSVG. Run it after changing the satellites on the ring. |
@@ -222,6 +222,15 @@ Rising papers live in `data/editor_picks.json`, separate from the table data:
   - `OPENALEX_API_KEY`: free, from openalex.org → Settings → API. A weekly run (about 15 to 20 requests) fits in the no-key allowance.
 - GitHub disables scheduled workflows in public repositories after 60 days without activity. Re-enable from the Actions tab if that happens.
 
+## Previews of pull requests
+
+Every open pull request from this repository that changes `site/` gets a preview: the whole site as it would be after merging, at `https://ehsanjalilvand.com/preview/pr-<number>/`. A comment on the pull request (from github-actions) links it, with direct links to the pages the pull request changes. Look at it before merging.
+
+- **How:** `.github/workflows/pages.yml` runs on pull requests too (`pull_request_target`, so it is the workflow on `main` that runs). Each run publishes the live site and, next to it in `preview/`, a copy of `site/` for every open pull request. The copy is GitHub's merge of the pull request into `main`, or the pull request's own branch when that merge is not of its latest commit (for example while GitHub is still working it out, or when the two conflict). The pull request's files are only copied, never run. Pull requests from forks get no preview.
+- **When:** a preview appears or is updated a few minutes after a pull request is opened or gets a new commit (one publish at a time, so it can take a little longer when several are waiting). It goes away at the next publish after the pull request is closed or merged.
+- **Marked as a preview:** every preview page has a "Preview of pull request #N" button at the bottom left, linking back to the pull request, and a `noindex` tag, so search engines leave it out. Visits to `/preview/` are never counted (`assets/nav.js`).
+- **Size:** each preview is a full copy of the site (about 90 MB, mostly the paper PDFs). GitHub Pages allows 1 GB, so up to about ten open pull requests at once is fine.
+
 ## Visit counting
 
 GitHub Pages keeps no visitor logs (a repository's Insights → Traffic counts visits to the code on github.com, not to the site), so visits are counted with [Statcounter](https://statcounter.com). Its log of recent visits shows each one's approximate location, network (the internet provider, or the organization when someone browses from work), device, how they arrived and the pages they read. The free plan keeps the most recent 500 page loads in detail.
@@ -229,6 +238,7 @@ GitHub Pages keeps no visitor logs (a repository's Insights → Traffic counts v
 - **Switching it on:** at the top of `site/assets/nav.js`, set `STATCOUNTER.project` and `STATCOUNTER.security` to the numbers after `sc_project=` and `sc_security=` in the project's install code (statcounter.com → the project → Settings → Reinstall code). It is on: project 13365857 ("Personal website" in the Statcounter account). With `project` set to 0, nothing is loaded. Run `python scripts/stamp_assets.py` afterwards.
 - **Your own visits:** open any page with `?notrack` (for example `https://ehsanjalilvand.com/?notrack`) once on each of your browsers and devices; that browser is no longer counted. `?track` undoes it.
 - **The footer** says visits are counted with Statcounter while it is on.
+- **Previews** of pull requests (`/preview/…`) are never counted.
 - **What it can't see:** names or email addresses, and most robots and scrapers, which don't run the script.
 - **No public visitor map:** a map of visitors would need the data out of Statcounter automatically, and its API is only on paid plans.
 
