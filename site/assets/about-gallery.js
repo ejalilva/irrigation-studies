@@ -1,49 +1,24 @@
-/* Gallery preview on the About page (index.html, the "Gallery" section): a small sample of the gallery, the places in
-   data/gallery.json marked "about": true, as a map of the United States with a numbered pin per place and a card per
-   place below it, newest first. Places without "about" are on the gallery page only. A pin or a card opens that place in
+/* Gallery on the About page (index.html, the "Gallery" section): the gallery page's map, Toner (assets/gallery-map.js),
+   with a numbered pin for every place in data/gallery.json, and a card per place under it. The places marked
+   "about": true come first, newest first, numbered 1, 2, ...; their cards show. The other places follow, newest first,
+   numbered on from there: they have pins, and their cards wait behind "Load more". A pin or a card opens that place in
    the gallery (gallery.html#<id>); pointing at one highlights the other.
 
-   The map is assets/about/us-map.svg (made by scripts/build_us_map.mjs), drawn inline so assets/about.css can colour it
-   for light and dark themes. It is projected with d3's geoAlbersUsa (scale 1300, translate 487.5, 305), Alaska and Hawaii
-   in the lower left; albersUsa() below projects a place's lat/lon the same way. A place outside the United States still
-   gets a card, without a pin.
+   The cards are drawn at once. Leaflet, MapLibre and the map's tiles load only when the section comes near the screen,
+   so visitors who never scroll that far don't fetch the map. The map opens on all the pins (fitBounds, as on the
+   gallery page) and opens again on them when its box changes width, unless the visitor has moved it. Pins that would
+   overlap sit side by side (spreadPins() in assets/gallery-map.js). Where Toner can't be drawn (no WebGL), Terrain is
+   shown instead; if Leaflet can't load, the map box is hidden and the cards stay.
 
    From a place in gallery.json the card uses: title; "place", a short location for the card, else "where"; then the
-   date, with month names shortened, and the number of photos and the video; and as its picture the photo named in "cover", else the
-   first photo that is not "wide", else the video's poster, cropped at the photo's "position" if it has one.
-
-   Pins closer together than NEAR (in the map's 975 x 610 units) sit side by side, west to
-   east, centred on their place: each gets --dx, its step left or right, and assets/about.css moves it by --dx pin widths. */
+   date, with month names shortened, and the number of photos and the video; and as its picture the photo named in
+   "cover", else the first photo that is not "wide", else the video's poster, cropped at the photo's "position" if it
+   has one. */
 (() => {
   'use strict';
   const box = document.getElementById('ab-gl');
   if (!box) return;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const W = 975, H = 610;
-
-  // d3-geo's geoAlbersUsa at scale 1300 and translate [487.5, 305]: three conic equal-area projections, each used where
-  // its point falls inside its box. Returns [x, y] in the map's 975 x 610 box, or null outside the United States.
-  const albersUsa = (() => {
-    const R = Math.PI / 180, k = 1300, tx = 487.5, ty = 305;
-    const part = (p0, p1, rot, c0, c1, scale, t, ext) => {
-      const s0 = Math.sin(p0 * R), n = (s0 + Math.sin(p1 * R)) / 2, c = 1 + s0 * (2 * n - s0), r0 = Math.sqrt(c) / n;
-      const raw = (l, p) => { const r = Math.sqrt(c - 2 * n * Math.sin(p)) / n; return [r * Math.sin(l * n), r0 - r * Math.cos(l * n)]; };
-      const [cx, cy] = raw(c0 * R, c1 * R);
-      return (lon, lat) => {
-        let l = (lon + rot) * R;
-        if (l > Math.PI) l -= 2 * Math.PI; else if (l < -Math.PI) l += 2 * Math.PI;
-        const [x0, y0] = raw(l, lat * R), x = t[0] + scale * (x0 - cx), y = t[1] - scale * (y0 - cy);
-        return x >= ext[0] && x <= ext[2] && y >= ext[1] && y <= ext[3] ? [x, y] : null;
-      };
-    };
-    const e = 1e-6;
-    const parts = [
-      part(29.5, 45.5, 96, -0.6, 38.7, k, [tx, ty], [tx - .455 * k, ty - .238 * k, tx + .455 * k, ty + .238 * k]),
-      part(55, 65, 154, -2, 58.5, .35 * k, [tx - .307 * k, ty + .201 * k], [tx - .425 * k + e, ty + .120 * k + e, tx - .214 * k - e, ty + .234 * k - e]),
-      part(8, 18, 157, -3, 19.9, k, [tx - .205 * k, ty + .212 * k], [tx - .214 * k + e, ty + .166 * k + e, tx - .115 * k - e, ty + .234 * k - e])
-    ];
-    return (lon, lat) => { for (const f of parts) { const xy = f(lon, lat); if (xy) return xy; } return null; };
-  })();
 
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   const short = d => String(d || '').replace(/\b(January|February|March|April|June|July|August|September|October|November|December)\b/g, m => m.slice(0, 3));
@@ -62,47 +37,113 @@
   const coverPhoto = p => (p.cover && p.photos.find(f => f.file === p.cover)) || p.photos.find(f => !f.wide) || p.photos[0];
   const cover = p => { const photo = coverPhoto(p); return photo ? `assets/gallery/${photo.file}-sm.webp` : (p.video && p.video.poster) || ''; };
   const coverPos = p => { const photo = coverPhoto(p); return photo && photo.position ? ` style="object-position:${esc(photo.position)}"` : ''; };
-  const NEAR = 20;
+  const href = p => `gallery.html#${encodeURIComponent(p.id)}`;
   const PLAY = '<span class="ab-gl-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z"/></svg></span>';
-  const KINDS = { field: 'Field campaign', visit: 'Research visit', talk: 'Talk' };
+  const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+  const KINDS = { field: 'Field campaign', talk: 'Talk', visit: 'Research visit' };
   const kind = p => (KINDS[p.kind] ? p.kind : 'field');
+  const small = () => matchMedia('(max-width: 520px)').matches; // pins are 28 px wide there, else 34 px (assets/about.css)
 
-  Promise.all([
-    fetch('data/gallery.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-    fetch('assets/about/us-map.svg').then(r => r.ok ? r.text() : '')
-  ]).then(([data, svg]) => {
-    const places = (data.places || []).map((p, i) => ({ ...p, photos: p.photos || [], i })).filter(p => p.about)
-      .sort((a, b) => when(b.date) - when(a.date) || a.i - b.i);
+  fetch('data/gallery.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
+    const all = (data.places || []).map((p, i) => ({ ...p, photos: p.photos || [], i }));
+    const newest = (a, b) => when(b.date) - when(a.date) || a.i - b.i;
+    const first = all.filter(p => p.about).sort(newest), rest = all.filter(p => !p.about).sort(newest);
+    const places = [...first, ...rest];
     if (!places.length) return;
+    // With no place marked "about", every card shows and there is nothing to load.
+    const waiting = first.length ? rest.length : 0;
     const kinds = Object.keys(KINDS).filter(k => places.some(p => kind(p) === k));
-    const at = places.map(p => albersUsa(+p.lon, +p.lat));
-    const dx = places.map(() => 0), groups = [];
-    at.forEach((xy, i) => {
-      if (!xy) return;
-      const g = groups.find(g => g.some(j => Math.hypot(at[j][0] - xy[0], at[j][1] - xy[1]) < NEAR));
-      g ? g.push(i) : groups.push([i]);
-    });
-    groups.forEach(g => g.sort((a, b) => at[a][0] - at[b][0]).forEach((i, k) => { dx[i] = k - (g.length - 1) / 2; }));
-    const pins = places.map((p, n) => {
-      const xy = at[n];
-      if (!xy) return '';
-      return `<a class="ab-gl-pin k-${kind(p)}" href="gallery.html#${encodeURIComponent(p.id)}" data-id="${esc(p.id)}" ` +
-        `style="left:${(xy[0] / W * 100).toFixed(2)}%;top:${(xy[1] / H * 100).toFixed(2)}%${dx[n] ? `;--dx:${dx[n]}` : ''}" ` +
-        `aria-label="${n + 1}. ${esc(p.title)}, ${esc(p.place || p.where)}">${n + 1}</a>`;
-    }).join('');
-    const cards = places.map((p, n) => `<li><a class="ab-gl-card" href="gallery.html#${encodeURIComponent(p.id)}" data-id="${esc(p.id)}">` +
+    const card = (p, n) => `<li${n >= places.length - waiting ? ' hidden' : ''}><a class="ab-gl-card" href="${href(p)}" data-id="${esc(p.id)}">` +
       `<span class="ab-gl-pic"><img src="${esc(cover(p))}" alt=""${coverPos(p)} loading="lazy" decoding="async">` +
       `<span class="ab-gl-num k-${kind(p)}" aria-hidden="true">${n + 1}</span>${p.photos.length ? '' : PLAY}</span>` +
       `<span class="ab-gl-text"><span class="ab-gl-title">${esc(p.title)}</span>` +
-      `<span class="ab-gl-meta">${esc(p.place || p.where)}<br>${[esc(short(p.date)), count(p)].filter(Boolean).join(' · ')}</span></span></a></li>`).join('');
-    box.innerHTML = `<div class="ab-gl-panel"><ul class="ab-gl-key" aria-label="Pins">${kinds.map(k =>
+      `<span class="ab-gl-meta">${esc(p.place || p.where)}<br>${[esc(short(p.date)), count(p)].filter(Boolean).join(' · ')}</span></span></a></li>`;
+    box.innerHTML = `<ul class="ab-gl-key" aria-label="Pins">${kinds.map(k =>
         `<li><span class="ab-gl-dot k-${k}" aria-hidden="true"></span>${KINDS[k]}</li>`).join('')}</ul>` +
-      `<div class="ab-gl-map">${svg}${pins}</div></div><ol class="ab-gl-places">${cards}</ol>`;
+      `<div class="ab-gl-map" role="region" aria-label="Map of where the pictures were taken"></div>` +
+      `<ol class="ab-gl-places" id="ab-gl-places">${places.map(card).join('')}</ol>` +
+      (waiting ? `<button type="button" class="ab-gl-more" aria-controls="ab-gl-places" aria-expanded="false">Load more ` +
+        `<span class="ab-gl-more-n">${waiting} more ${waiting === 1 ? 'place' : 'places'}</span>${CHEVRON}</button>` : '');
+
+    // Load more: shows the waiting cards and goes away; focus moves to the first of them.
+    const more = box.querySelector('.ab-gl-more');
+    more?.addEventListener('click', () => {
+      const shown = [...box.querySelectorAll('.ab-gl-places li[hidden]')];
+      shown.forEach(li => { li.hidden = false; });
+      more.remove();
+      shown[0]?.querySelector('a').focus({ preventScroll: true });
+    });
+
     // Pointing at a pin highlights its card, and the other way round.
     const mark = (id, on) => box.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(el => el.classList.toggle('is-on', on));
     box.addEventListener('pointerover', e => { const el = e.target.closest('[data-id]'); if (el) mark(el.dataset.id, true); });
     box.addEventListener('pointerout', e => { const el = e.target.closest('[data-id]'); if (el && !el.contains(e.relatedTarget)) mark(el.dataset.id, false); });
     box.addEventListener('focusin', e => { const el = e.target.closest('[data-id]'); if (el) mark(el.dataset.id, true); });
     box.addEventListener('focusout', e => { const el = e.target.closest('[data-id]'); if (el) mark(el.dataset.id, false); });
+
+    // The map, once the section is near the screen.
+    const mapBox = box.querySelector('.ab-gl-map');
+    const GM = window.GalleryMap;
+    if (!GM) { mapBox.hidden = true; return; }
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      GM.loadLeaflet().then(() => draw(mapBox, places, GM)).catch(err => { console.warn('The gallery map could not be drawn.', err); mapBox.hidden = true; });
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
+      io.observe(mapBox);
+    } else start();
   }).catch(() => { /* the section keeps its text and the Open the gallery link */ });
+
+  function draw(mapBox, places, GM) {
+    const map = L.map(mapBox, { scrollWheelZoom: false, worldCopyJump: true, zoomSnap: .25 });
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    // Toner, as on the gallery page; Terrain where it can't be drawn.
+    const fallBack = layer => {
+      if (!map.hasLayer(layer)) return;
+      map.removeLayer(layer);
+      const { url, ...opts } = GM.TERRAIN;
+      L.tileLayer(url, opts).addTo(map); mapBox.dataset.base = 'terrain';
+    };
+    GM.tonerLayer(GM.TONER, fallBack).addTo(map); mapBox.dataset.base = 'toner';
+
+    const markers = new Map();
+    const spread = z => GM.spreadPins(map, places, markers, z, (small() ? 28 : 34) + 4);
+    map.on('zoomanim', e => spread(e.zoom));
+    map.on('zoomend', () => spread(map.getZoom()));
+    // The view first: Leaflet adds markers only once the map has one.
+    const fit = () => {
+      const pad = small() ? 24 : 40;
+      map.fitBounds(L.latLngBounds(places.map(p => [p.lat, p.lon])), { maxZoom: 5, padding: [pad, pad], animate: false });
+      spread(map.getZoom());
+    };
+    fit();
+    places.forEach((p, n) => {
+      const label = `${n + 1}. ${p.title}, ${p.place || p.where}`;
+      // The icon has no size of its own: the pin is centred on its place by assets/about.css, at the size the screen gets.
+      const icon = L.divIcon({ className: 'ab-gl-mk', html: `<span class="ab-gl-pin k-${kind(p)}" aria-hidden="true">${n + 1}</span>`, iconSize: [0, 0], iconAnchor: [0, 0] });
+      const m = L.marker([p.lat, p.lon], { icon, keyboard: true, riseOnHover: true }).addTo(map);
+      m.bindTooltip(`<strong>${esc(p.title)}</strong><br>${esc(short(p.date))}`, { direction: 'top', offset: [0, small() ? -16 : -19] });
+      m.on('click', () => { location.href = href(p); });
+      const el = m.getElement();
+      el.dataset.id = p.id; el.setAttribute('aria-label', label); el.setAttribute('role', 'link');
+      markers.set(p.id, m);
+    });
+    spread(map.getZoom());
+
+    // Open on all the pins again when the box changes width (a turned phone, a resized window), unless the visitor has
+    // dragged or zoomed the map.
+    let moved = false, fitting = false, width = mapBox.clientWidth;
+    map.on('dragstart', () => { moved = true; });
+    map.on('zoomstart', () => { if (!fitting) moved = true; });
+    const refit = () => { fitting = true; fit(); fitting = false; };
+    new ResizeObserver(() => {
+      if (mapBox.clientWidth === width) return;
+      width = mapBox.clientWidth;
+      map.invalidateSize();
+      if (!moved) refit();
+    }).observe(mapBox);
+  }
 })();

@@ -18,8 +18,9 @@
 <script>/* The light or dark theme a visitor chose with the switch in the header (assets/nav.js), applied before the page draws. */try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css?v=dd2d328f4d">
 <script src="assets/nav.js?v=b1671a7198" defer></script>
-<link rel="stylesheet" href="assets/about.css?v=47c4ff1077">
-<script src="assets/about-gallery.js?v=1598cc0edf" defer></script>
+<link rel="stylesheet" href="assets/about.css?v=459b660431">
+<script src="assets/gallery-map.js?v=1d0e60e7c4" defer></script>
+<script src="assets/about-gallery.js?v=b32cf49b51" defer></script>
 <script src="assets/study-cards.js?v=b29cd12306" defer></script>
 <script src="assets/journals.js?v=2bf1a5a0ed"></script>
 <script>
@@ -139,9 +140,10 @@ else if(/^#(research\/\w+|explore|pubs)$/.test(h)||/[?&](tour|popup|cue)\b/.test
       </div>
     </section>
 
-    <!-- Gallery: a small sample of the gallery, the places in data/gallery.json marked "about": true, as a map with a
-         numbered pin and a card per place, drawn by assets/about-gallery.js. Without JavaScript the text and the link to
-         the gallery still show. -->
+    <!-- Gallery: the gallery page's map with a numbered pin for every place in data/gallery.json, and a card per place;
+         the places marked "about": true show their cards first and the rest wait behind Load more. Drawn by
+         assets/about-gallery.js with assets/gallery-map.js. Without JavaScript the text and the link to the gallery
+         still show. -->
     <section class="ab-sec" id="gallery" aria-labelledby="ab-gl-h">
       <div class="ab-side">
         <h2 id="ab-gl-h">Gallery</h2>
