@@ -112,9 +112,9 @@
   if (mainNav) mainNav.after(toggle);
 
   // ---- Contact panel ----
-  // The Web3Forms access key for the form. It only identifies the form and is safe to publish; get one free at
-  // web3forms.com (enter the email that should receive the messages, and the key arrives by email).
-  const FORM_KEY = '';
+  // The Web3Forms access key for the form. It only identifies the form and is safe to publish. To deliver messages
+  // to a different address, create a new form at web3forms.com with that address and replace the key here.
+  const FORM_KEY = '48a2ec7a-7e2d-4345-a00c-42303af6e340';
   const ENDPOINT = 'https://api.web3forms.com/submit';
   const ICONS = 'assets/icons.svg?v=2626736ae0';
   const PROFILES = [
