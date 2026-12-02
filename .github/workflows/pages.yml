@@ -1,6 +1,16 @@
 # Publishes the website: everything in site/ goes to https://ehsanjalilvand.com/
-# Runs on every change to main that touches site/ (including merged paper reviews), and by hand from the
-# Actions tab (Publish the website > Run workflow).
+# Runs on every change to main that touches site/ (including merged paper reviews), by hand from the Actions tab
+# (Publish the website > Run workflow), and when a pull request is opened, updated, reopened or closed.
+#
+# Previews: next to the live site, each open pull request from this repository that changes site/ is published at
+# https://ehsanjalilvand.com/preview/pr-<number>/: the whole site as it would be after merging (GitHub's merge of the
+# pull request into main, or the pull request's own branch while that merge is not up to date). Every run publishes
+# the live site and all the current previews together, so a closed pull request's preview goes away at the next run.
+# The preview pages carry a "Preview" button (back to the pull request) and a noindex tag, and visits to them are not
+# counted (assets/nav.js). A comment on the pull request links its preview and is updated at every run.
+#
+# pull_request_target runs this file as it is on main, with main checked out, which the github-pages environment
+# allows; the pull request's files are only copied, never run.
 #
 # One-time setup: Settings > Pages > Build and deployment > Source must be "GitHub Actions".
 
@@ -12,12 +22,16 @@ on:
     paths:
       - "site/**"
       - ".github/workflows/pages.yml"
+  pull_request_target:
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
+  pull-requests: write
 
 concurrency:
   group: pages
@@ -29,18 +43,79 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
     steps:
-      - name: Get the website files
+      - name: Get the website files (main)
         uses: actions/checkout@v6
 
       - name: Set up Pages
         uses: actions/configure-pages@v5
 
-      - name: Package site/
+      # A preview that can't be made is skipped with a warning; the live site is published either way.
+      - name: Add previews of open pull requests
+        run: |
+          mkdir -p out && cp -a site/. out/ && rm -rf out/preview
+          : > previews.tsv
+          preview() {  # number, latest commit
+            local n=$1 head=$2 files used dir pages
+            files=$(gh pr diff "$n" --repo "$REPO" --name-only) || return 1
+            grep -q '^site/' <<< "$files" || return 0   # only pull requests that change the site
+            # GitHub's merge into main when it is of the latest commit, else the branch itself.
+            if git fetch -q --depth=1 origin "+refs/pull/$n/merge:refs/preview/merge-$n" 2>/dev/null &&
+               [ "$(git cat-file -p "refs/preview/merge-$n" | awk '/^parent /{p=$2} END{print p}')" = "$head" ]; then
+              used="refs/preview/merge-$n"
+            else
+              git fetch -q --depth=1 origin "+refs/pull/$n/head:refs/preview/head-$n" || return 1
+              used="refs/preview/head-$n"
+            fi
+            dir="out/preview/pr-$n"
+            mkdir -p "$dir" || return 1
+            git archive "$used" site | tar -x -C "$dir" --strip-components=1 || { rm -rf "$dir"; return 1; }
+            BAR="<a href=\"https://github.com/$REPO/pull/$n\" style=\"position:fixed;left:12px;bottom:12px;z-index:2147483647;padding:8px 14px;border-radius:999px;background:#B8441F;color:#fff;font:600 13px/1.3 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)\">Preview of pull request #$n</a>" \
+              find "$dir" -name '*.html' -exec perl -0pi -e \
+              's{<head>}{<head>\n<meta name="robots" content="noindex">}; s{</body>}{$ENV{BAR}\n</body>}' {} + || { rm -rf "$dir"; return 1; }
+            pages=$(grep -E '^site/[^/]+\.html$' <<< "$files" | sed 's#^site/##' | tr '\n' ' ')
+            printf '%s\t%s\t%s\n' "$n" "$head" "$pages" >> previews.tsv
+            echo "Preview of #$n from $used ($head)"
+          }
+          list=$(gh pr list --repo "$REPO" --state open --limit 30 --json number,isCrossRepository,headRefOid \
+            --jq '.[] | select(.isCrossRepository | not) | "\(.number) \(.headRefOid)"') || { echo "::warning::Could not list pull requests; no previews."; list=""; }
+          while read -r n head; do
+            [ -n "$n" ] || continue
+            preview "$n" "$head" || echo "::warning::No preview for #$n this time."
+          done <<< "$list"
+          du -sh out
+
+      - name: Package the site and previews
         uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: out
 
       - name: Publish
         id: deploy
         uses: actions/deploy-pages@v4
+
+      - name: Link each preview in its pull request
+        env:
+          SITE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          set -u
+          while IFS=$'\t' read -r n head pages; do
+            url="${SITE%/}/preview/pr-$n/"
+            links=""
+            for p in $pages; do links="$links [$p](${url}${p})"; done
+            body="<!-- site-preview -->
+          **Preview:** ${url}
+
+          The whole site as it would be with this pull request (commit ${head:0:7}).${links:+ Changed pages:$links.}
+          It is updated a few minutes after each new commit and removed when the pull request is closed. Visits to it are not counted."
+            id=$(gh api "repos/$REPO/issues/$n/comments" --paginate \
+              --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- site-preview -->"))) | .id' | head -n 1)
+            if [ -n "$id" ]; then
+              gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+            else
+              gh api "repos/$REPO/issues/$n/comments" -f body="$body" > /dev/null
+            fi
+          done < previews.tsv

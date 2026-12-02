@@ -1,6 +1,7 @@
 # Notes for Claude
 
 - Read `docs/MAINTAINING.md` before changing the site, and keep it up to date with what you change.
+- A pull request that changes `site/` gets a preview at `https://ehsanjalilvand.com/preview/pr-<number>/`, linked in a comment a few minutes after it is opened (`.github/workflows/pages.yml`). Point Ehsan to it so he can see the change before merging.
 
 ## Privacy
 
