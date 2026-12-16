@@ -250,6 +250,10 @@ Everything around this repository is public, not only the site: files, code comm
 - **Your own commits.** Under GitHub → Settings → Emails, turn on "Keep my email addresses private" and "Block command line pushes that expose my email", so commits carry the GitHub noreply address.
 - **Edited descriptions and comments** keep their earlier versions in an edit history anyone can open. To remove a version: click "edited" on the description or comment, choose the version, then "Delete revision from history". Only the repository owner can do this.
 
+## Satellite Lab
+
+The About page includes a standalone animated SVG link below the profile links. Its adjacent password request uses the existing Contact form. To switch from the individual GitHub Pages demo to a hosted classroom, update the `sl-lab-link` destination in `site/index.html`. Keep credentials off the website.
+
 ## Site address
 
 The site is served at https://ehsanjalilvand.com, the custom domain set under Settings → Pages; it replaced the old Google Site. The GitHub address, https://ejalilva.github.io/irrigation-studies/, forwards there. Links, the canonical link in `index.html` and `site_url` in `agent/config.json` use the custom domain.
