@@ -252,7 +252,7 @@ Everything around this repository is public, not only the site: files, code comm
 
 ## Satellite Lab
 
-The shared menu opens Satellite Lab in a new tab. The animated wordmark in `site/assets/satellite-lab.svg` stays still for visitors who prefer reduced motion. The About page also offers a password request through Contact. Visitors can edit the suggested message and send it themselves. Keep passwords out of the site.
+The shared menu opens Satellite Lab in a new tab on Render. Before retiring the classroom, restore the individual demo at https://ejalilva.github.io/Satellite-lab/?v=0f2543d. The animated wordmark in `site/assets/satellite-lab.svg` stays still for visitors who prefer reduced motion. The About page also offers a password request through Contact. Visitors can edit the suggested message and send it themselves. Keep passwords out of the site.
 
 To switch destinations, replace the exact `labUrl` value from `site/assets/nav.js` throughout that file, the fallback menus in `site/*.html` and `scripts/build_journey.py`. Run `python scripts/stamp_assets.py` and check the new link on both About and My journey.
 

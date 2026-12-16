@@ -49,7 +49,7 @@
 
   // ---- Menu ----
   // [link, label, pages that belong under it (shown as the current section)]
-  const labUrl = 'https://ejalilva.github.io/Satellite-lab/?v=0f2543d';
+  const labUrl = 'https://satellite-lab-classroom.onrender.com/';
   const MENU = [
     ['index.html', 'About'],
     ['research.html', 'Research', ['irrigation.html', 'human.html', 'satellites.html']],
