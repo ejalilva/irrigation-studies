@@ -17,6 +17,9 @@
 .ab-links a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .ab-links svg { width: 21px; height: 21px; fill: currentColor; }
 
+.ab-lab { margin-top: 12px; }
+.ab-access { font-size: .925rem; text-underline-offset: 3px; }
+
 /* Photo */
 /* Photo: cropped to a circle, centred on the face, with a thin ring in the page's colours. */
 .ab-photo { justify-self: end; width: min(100%, 320px); margin: 0; }

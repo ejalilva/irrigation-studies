@@ -335,6 +335,7 @@ out = f'''<!doctype html>
       <a href="journey.html" aria-current="page">My journey</a>
       <a href="gallery.html">Gallery</a>
       <a href="blog.html">Blog</a>
+      <a href="https://ejalilva.github.io/Satellite-lab/?v=0f2543d" target="_blank" rel="noopener">Satellite Lab</a>
       <a href="#contact">Contact</a>
     </nav>
   </div>

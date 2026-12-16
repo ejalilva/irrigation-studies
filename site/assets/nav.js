@@ -49,18 +49,23 @@
 
   // ---- Menu ----
   // [link, label, pages that belong under it (shown as the current section)]
+  const labUrl = 'https://ejalilva.github.io/Satellite-lab/?v=0f2543d';
   const MENU = [
     ['index.html', 'About'],
     ['research.html', 'Research', ['irrigation.html', 'human.html', 'satellites.html']],
     ['journey.html', 'My journey'],
     ['gallery.html', 'Gallery'],
     ['blog.html', 'Blog', [/^blog-.+\.html$/]],
+    [labUrl, 'Satellite Lab'],
     ['#contact', 'Contact']
   ];
   const page = decodeURIComponent(location.pathname.split('/').pop() || 'index.html');
   const under = (rules = []) => rules.some(r => (r instanceof RegExp ? r.test(page) : r === page));
   document.querySelectorAll('nav[aria-label="Main"]').forEach(nav => {
     nav.innerHTML = MENU.map(([href, label, kids]) => {
+      if (href === labUrl) {
+        return `<a class="nav-lab" href="${href}" target="_blank" rel="noopener" aria-label="Open ${label} in a new tab"><img src="assets/satellite-lab.svg?v=4a7acf608a" width="112" height="22" alt="${label}"></a>`;
+      }
       const cur = href === page ? ' aria-current="page"' : under(kids) ? ' data-section="current"' : '';
       return `<a href="${href}"${cur}>${label}</a>`;
     }).join('\n');
@@ -233,7 +238,10 @@
     const a = e.target.closest('a');
     if (isTrigger(a) && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
       e.preventDefault();
-      isOpen() ? close() : open(a);
+      if (isOpen()) close();
+      else if (a.hasAttribute('data-request-lab') && !form.elements.subject.value && !form.elements.message.value) {
+        open(a, { subject: 'Satellite Lab demo', message: 'Could you send me a password to try Satellite Lab? Thank you!' });
+      } else open(a);
     }
   });
   panel.querySelector('.cp-close').addEventListener('click', close);

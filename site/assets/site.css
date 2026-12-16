@@ -98,6 +98,23 @@
   .site-nav a { color: var(--ink-2); text-decoration: none; }
   .site-nav a:hover { color: var(--ink); text-decoration: underline; }
   .site-nav a[aria-current="page"] { color: var(--ink); font-weight: 500; }
+  /* Shared with My journey, which has its own header over the landscape. */
+  nav[aria-label="Main"] { align-items: center; }
+  nav a.nav-lab { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; background: #061320; border: 1px solid #345463; border-radius: 10px; text-shadow: none; color: #fff; }
+  nav a.nav-lab img { display: block; }
+  nav a.nav-lab::after { content: ""; width: 10px; height: 10px; margin: 0 2px;
+    background: linear-gradient(#88f5e5 0 0) top right / 8px 2px no-repeat,
+                linear-gradient(#88f5e5 0 0) top right / 2px 8px no-repeat,
+                linear-gradient(135deg, transparent 43%, #88f5e5 44% 56%, transparent 57%); }
+  nav a.nav-lab:is(:hover,:focus-visible) { background: #0d2940; border-color: #51cec4; text-decoration: none; }
+  @media (max-width: 1020px) {
+    .site-head .theme-toggle, .jy-top .theme-toggle { order: 1; margin: 0 -6px 0 auto; }
+    nav[aria-label="Main"] { order: 2; flex-basis: 100%; margin-left: 0; gap: 6px 17px; }
+  }
+  @media (max-width: 480px) {
+    nav[aria-label="Main"] { column-gap: 13px; }
+    nav[aria-label="Main"] a { display: inline-flex; align-items: center; min-height: 32px; }
+  }
   /* The "Research" menu (assets/nav.js): its pages drop down under it on hover, click or tap. */
   /* On the irrigation and human-driven processes pages, "Research" is marked as the section you are in. */
   .site-nav a[data-section="current"] { color: var(--ink); font-weight: 500; }
