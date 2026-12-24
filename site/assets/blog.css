@@ -64,6 +64,16 @@
 .blog-with-badge { display: grid; grid-template-columns: minmax(0, 66ch) 244px; justify-content: space-between; align-items: start; gap: 0 48px; }
 .blog-with-badge .bl-badge { margin-top: 40px; }
 @media (max-width: 900px) { .blog-with-badge { grid-template-columns: minmax(0, 1fr); } .blog-with-badge .bl-badge { order: -1; justify-self: start; width: 200px; margin-top: 28px; } }
+.blog-prose h2 { margin: 46px 0 12px; font-size: 1.8rem; font-weight: 600; line-height: 1.2; }
+/* A silent loop recorded from one of the site's pages (assets/blog.js plays it while it is in view), as wide as the text. */
+.blog-loop { margin: 30px 0 34px; }
+.blog-loop-box { position: relative; }
+.blog-loop video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--tag-bg); }
+.blog-loop-btn { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(23,32,38,.72); color: #fff; cursor: pointer; transition: background-color .15s; }
+.blog-loop-btn:hover { background: rgba(23,32,38,.92); }
+.blog-loop-btn:focus-visible { outline: 2px solid #fff; outline-offset: -5px; box-shadow: 0 0 0 2px var(--link); }
+.blog-loop-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.blog-loop figcaption { margin-top: 10px; font: 400 .95rem/1.45 var(--bl-sans); color: var(--ink-2); }
 .blog-archive { padding-left: 14px; border-left: 2px solid var(--line); font: 400 1rem/1.5 var(--bl-sans); color: var(--ink-2); }
 .blog-figure { max-width: 900px; margin: 30px 0; }
 .blog-figure img { display: block; max-width: 100%; height: auto; background: white; }
