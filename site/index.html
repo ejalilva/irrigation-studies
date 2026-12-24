@@ -18,7 +18,7 @@
 <script>/* The light or dark theme a visitor chose with the switch in the header (assets/nav.js), applied before the page draws. */try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css?v=79f061e422">
 <script src="assets/nav.js?v=d4728e37d1" defer></script>
-<link rel="stylesheet" href="assets/about.css?v=6048940abe">
+<link rel="stylesheet" href="assets/about.css?v=6433d3125d">
 <script src="assets/gallery-map.js?v=1d0e60e7c4" defer></script>
 <script src="assets/about-gallery.js?v=188355ee39" defer></script>
 <script src="assets/study-cards.js?v=b29cd12306" defer></script>
@@ -72,9 +72,21 @@ else if(/^#(research\/\w+|explore|pubs)$/.test(h)||/[?&](tour|popup|cue)\b/.test
       <a class="ab-access" href="#contact" data-request-lab>Request a temporary Satellite Lab password</a>
     </div>
       </div>
-      <figure class="ab-photo">
-        <img src="assets/about/ehsan.webp?v=459b9aea2f" srcset="assets/about/ehsan-sm.webp?v=667bdeb3a5 360w, assets/about/ehsan.webp?v=459b9aea2f 720w" sizes="(max-width: 900px) 70vw, 340px" width="720" height="900" alt="Ehsan Jalilvand, smiling, outdoors among trees.">
-      </figure>
+      <!-- The photo, then the award badge: the badge opens the contest page, "Read the story" the blog post. On narrow
+           screens the photo stays above the name and the award goes under the profile links. -->
+      <div class="ab-aside">
+        <figure class="ab-photo">
+          <img src="assets/about/ehsan.webp?v=459b9aea2f" srcset="assets/about/ehsan-sm.webp?v=667bdeb3a5 360w, assets/about/ehsan.webp?v=459b9aea2f 720w" sizes="(max-width: 900px) 70vw, 340px" width="720" height="900" alt="Ehsan Jalilvand, smiling, outdoors among trees.">
+        </figure>
+        <div class="ab-award">
+          <a class="ab-award-badge" href="https://theacademicdesigner.com/2026/winners-of-the-best-personal-academic-websites-contest-2026/#ehsan-jalilvand" target="_blank" rel="noopener"><img src="assets/award-2026.png?v=05a098e379" width="300" height="300" alt="2026 Best Personal Academic Websites, Award Winner. Opens the contest page."></a>
+          <div class="ab-award-text">
+            <span class="ab-award-title">Best Interactive Website</span>
+            <span class="ab-award-where">Best Personal Academic Websites 2026</span>
+            <a href="blog-hundred-small-ideas.html">Read the story</a>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Appointments and experience live on My journey; this card is the way there, right under the bio. -->
@@ -165,6 +177,7 @@ else if(/^#(research\/\w+|explore|pubs)$/.test(h)||/[?&](tour|popup|cue)\b/.test
         <a class="ab-pill" href="blog.html">All posts <span aria-hidden="true">→</span></a>
       </div>
       <ul class="ab-bl">
+        <li><a href="blog-hundred-small-ideas.html"><time class="ab-bl-date" datetime="2026-12">Dec 2026</time><span class="ab-bl-text"><span class="ab-bl-title">A hundred small ideas</span><span class="ab-bl-meta">My website won Best Interactive Website · 1 min read</span></span><span class="ab-bl-go" aria-hidden="true">→</span></a></li>
         <li><a href="https://science.gsfc.nasa.gov/600/ECSS/spotlight/Ehsan-Jalilvand/" target="_blank" rel="noopener"><time class="ab-bl-date" datetime="2025-07">Jul 2025</time><span class="ab-bl-text"><span class="ab-bl-title">Early Career Scientist Spotlight: Ehsan Jalilvand</span><span class="ab-bl-meta">Interview · NASA Goddard · 11 min read</span></span><span class="ab-bl-go" aria-hidden="true">↗</span></a></li>
         <li><a href="https://www.linkedin.com/pulse/ice-wall-permafrost-going-break-army-dead-ancient-carbon-jalilvand" target="_blank" rel="noopener"><time class="ab-bl-date" datetime="2023-01-10">Jan 2023</time><span class="ab-bl-text"><span class="ab-bl-title">The Ice wall (permafrost) is going to break and an army of the dead (ancient carbon) is going to be released!</span><span class="ab-bl-meta">On LinkedIn · 5 min read</span></span><span class="ab-bl-go" aria-hidden="true">↗</span></a></li>
         <li><a href="blog-big-ratchet.html"><time class="ab-bl-date" datetime="2021-12">Dec 2021</time><span class="ab-bl-text"><span class="ab-bl-title">The Big Ratchet</span><span class="ab-bl-meta">The 4th agricultural revolution · 2 min read</span></span><span class="ab-bl-go" aria-hidden="true">→</span></a></li>

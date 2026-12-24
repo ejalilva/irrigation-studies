@@ -11,7 +11,7 @@ The source of my personal website. I'm a research scientist who brings human wat
 - **[Irrigation](https://ehsanjalilvand.com/irrigation.html)**: why irrigation matters and why no one knows how much water each farm uses, told with the pictures from my old site; my studies on where, when and how much farms irrigate (told as six chapters); an essential reading list; and a research library of studies from across the field.
 - **[My journey](https://ehsanjalilvand.com/journey.html)**: a painted timeline from Sharif University to NASA Goddard, with the work and skills from each stop.
 - **[Gallery](https://ehsanjalilvand.com/gallery.html)**: field campaigns and talks on a map. Point at a pin to see its pictures and videos. Under them, my videos: lessons, talks and tutorials, with silent previews on hover.
-- **[Blog](https://ehsanjalilvand.com/blog.html)**: *The Big Ratchet* (December 2021), my permafrost "ice wall" article, and the NASA Early Career Scientist Spotlight interview.
+- **[Blog](https://ehsanjalilvand.com/blog.html)**: *The Big Ratchet* (December 2021), my permafrost "ice wall" article, the NASA Early Career Scientist Spotlight interview, and *A hundred small ideas* (December 2026), on how this website was made and the award it won.
 - **Contact**: a message form on every page, alongside Google Scholar, ResearchGate, GitHub, LinkedIn and YouTube.
 - **Light and dark**: a switch at the top right of every page; the choice carries from page to page.
 
