@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-16",
+  "updated": "2026-12-15",
   "papers": [
     {
       "id": "10.5194/essd-2026-603",
@@ -197,16 +197,16 @@
       "resources_checked": "2026-10-21"
     },
     {
-      "id": "10.5194/egusphere-2026-1856",
+      "id": "10.5194/hess-30-7773-2026",
       "title": "Incorporating irrigation effects into high-resolution daily land evaporation estimates over the Iberian Peninsula",
-      "authors": "Baez-Villanueva, O. M., Crespo-Otero, A., Modanesi, S., et al.",
+      "authors": "Baez-Villanueva, O.M., Crespo-Otero, A., Modanesi, S., et al.",
       "first_author": "Baez-Villanueva",
       "year": 2026,
-      "date": "2026-04-10",
-      "venue": "EGUsphere (preprint)",
-      "doi": "10.5194/egusphere-2026-1856",
+      "date": "2026-12-10",
+      "venue": "Hydrology and earth system sciences",
+      "doi": "10.5194/hess-30-7773-2026",
       "url": null,
-      "status": "preprint",
+      "status": "published",
       "type": "article",
       "questions": {
         "where": false,
@@ -243,7 +243,7 @@
         "Sentinel-1"
       ],
       "summary": "Adds explicit irrigation to the GLEAM4 evaporation model at 1 km over Iberia; irrigation raises evaporation by up to about 450 mm per year over irrigated land.",
-      "note": "Estimates irrigation-driven evaporation, not the amount of water applied.",
+      "note": "Peer-reviewed version of a preprint previously listed (10.5194/egusphere-2026-1856).",
       "added": null,
       "needs_review": false,
       "source": "seed",
